@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKRENT — Online Book Rental System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand" onclick="navigateTo('catalog')">BOOKRENT</div>
+      <nav class="nav-links" id="mainNav">
+        <button class="nav-btn active" data-page="catalog" onclick="navigateTo('catalog')">Catalog</button>
+        <button class="nav-btn" data-page="rentals" onclick="navigateTo('rentals')">My Rentals</button>
+        <button class="nav-btn" data-page="admin" onclick="navigateTo('admin')">Admin Dashboard</button>
+      </nav>
+      <div class="nav-auth" id="navAuthArea">
+        <span id="currentUserBadge" class="user-badge hidden"></span>
+        <button id="loginNavBtn" class="btn btn-white" onclick="navigateTo('login')">Login</button>
+        <button id="logoutNavBtn" class="btn btn-outline-white hidden" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="container main-wrapper">
+    <!-- ==================== 1. LOGIN VIEW ==================== -->
+    <section id="view-login" class="view hidden">
+      <div class="auth-card">
+        <h2>Login to BOOKRENT</h2>
+        <p class="subtitle">Sign in with your registered member or admin email.</p>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" placeholder="e.g., putri@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+        <p class="auth-switch">
+          Don't have an account? <a href="#" onclick="navigateTo('register'); return false;">Register here</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. REGISTER VIEW ==================== -->
+    <section id="view-register" class="view hidden">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="subtitle">Register as a new member to start renting books.</p>
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" placeholder="Putri Rahmawati" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" placeholder="putri@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="regPhone">Phone Number</label>
+            <input type="text" id="regPhone" placeholder="081234567890" required />
+          </div>
+          <div class="form-group">
+            <label for="regAddress">Address</label>
+            <input type="text" id="regAddress" placeholder="Purwokerto, Central Java" required />
+          </div>
+          <div class="form-group">
+            <label for="regRole">Account Role</label>
+            <select id="regRole">
+              <option value="member" selected>Member</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Register</button>
+        </form>
+        <p class="auth-switch">
+          Already have an account? <a href="#" onclick="navigateTo('login'); return false;">Login</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BOOK CATALOG VIEW ==================== -->
+    <section id="view-catalog" class="view">
+      <div class="page-header">
+        <h1>Book Catalog</h1>
+        <p class="subtitle">Find your next book to read and rent.</p>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="search-bar-container">
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search by title, author, or category..."
+          onkeyup="filterBooks()"
+        />
+        <select id="categoryFilter" class="filter-select" onchange="filterBooks()">
+          <option value="">All Categories</option>
+          <option value="Programming">Programming</option>
+          <option value="Self Development">Self Development</option>
+          <option value="Cloud Computing">Cloud Computing</option>
+          <option value="Database">Database</option>
+        </select>
+        <button class="btn btn-primary" onclick="filterBooks()">Search</button>
+      </div>
+
+      <h3 class="section-title">Available Collection</h3>
+      <div id="bookGrid" class="book-grid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. BOOK DETAILS VIEW ==================== -->
+    <section id="view-details" class="view hidden">
+      <div class="page-header">
+        <h1>Book Details</h1>
+      </div>
+      <div id="bookDetailContainer" class="detail-layout">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- ==================== 5. MY RENTALS VIEW ==================== -->
+    <section id="view-rentals" class="view hidden">
+      <div class="page-header">
+        <h1>My Rentals</h1>
+        <p class="subtitle">Review your current and previous rental transactions.</p>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rental ID</th>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Rental Date</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="myRentalsBody">
+            <!-- Rendered dynamically by
